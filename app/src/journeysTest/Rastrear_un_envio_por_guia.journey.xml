@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<journey name="Rastrear un envio por guia">
+    <description xml:space="preserve">El remitente inicia sesión y abre el seguimiento de una de sus guías desde Inicio.</description>
+    <actions>
+        <action>Abre la app y espera que termine el splash.</action>
+        <action>Escribe cliente@rutalog.pe en el campo Correo electrónico.</action>
+        <action>Escribe 1234 en el campo Contraseña.</action>
+        <action>Toca el botón Ingresar.</action>
+        <action>En Inicio, toca el primer número de guía que aparece debajo de "Tus guías".</action>
+        <action>Verifica que se abre la pantalla Seguimiento y que el número de guía aparece debajo del título.</action>
+        <action>Verifica que la línea de tiempo muestra los pasos Recogido, En tránsito, En reparto y Entregado.</action>
+    </actions>
+</journey>

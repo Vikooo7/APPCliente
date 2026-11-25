@@ -6,6 +6,8 @@ Pruebas de interfaz en lenguaje natural para **Journeys de Android Studio** (Gem
 
 Usan las cuentas de prueba del README contra la API publicada.
 
+**Ya creado y probado:** `app/src/journeysTest/Rastrear_un_envio_por_guia.journey.xml` pasó sus 7 pasos en un emulador Pixel 8 (25/11/2026). Ejecútalos en un **emulador**: en celulares Xiaomi con HyperOS fallan con `APP_DID_NOT_START`, porque el sistema no deja que otra app abra la app. Al terminar, Android Studio desinstala la app del dispositivo.
+
 ## Rastrear un envío por guía
 
 1. Abre la app y espera que termine el splash.
