@@ -1,5 +1,6 @@
 package com.example.rutalogcliente.ui.screens
 
+import com.example.rutalogcliente.ui.theme.FuenteGuia
 import android.content.ActivityNotFoundException
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -109,7 +110,7 @@ fun PagoEnvioScreen(
                             QrCodigo(texto = texto, descripcion = "QR de pago de ${formatoSoles(cobro.monto)}", tamano = 220.dp)
                             val codigo = texto.removePrefix("BANCOANDINO:")
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(codigo, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+                                Text(codigo, fontFamily = FuenteGuia, fontWeight = FontWeight.SemiBold)
                                 TextButton(onClick = { copiar(context, codigo) }) {
                                     Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Text(" Copiar")
@@ -152,7 +153,7 @@ private fun PagoConfirmado(cobro: CobroDto, onVolver: () -> Unit) {
     Icon(Icons.Default.CheckCircle, contentDescription = null, tint = VerdeOk, modifier = Modifier.size(72.dp))
     Text("Envío pagado", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
     Text(formatoSoles(cobro.monto), style = MaterialTheme.typography.titleLarge)
-    Text("Operación ${cobro.nroOperacion}", fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.primary)
+    Text("Operación ${cobro.nroOperacion}", fontFamily = FuenteGuia, color = MaterialTheme.colorScheme.primary)
     Text(
         "Banco Andino confirmó el pago. Tu envío ya puede asignarse a un courier para el recojo.",
         style = MaterialTheme.typography.bodyMedium,
@@ -264,7 +265,7 @@ private fun FilaLiquidacion(l: LiquidacionDto) {
             Text(
                 "Operación ${l.nroOperacion} · ${fechaIso(l.transferidaEn).orEmpty()}",
                 style = MaterialTheme.typography.bodySmall,
-                fontFamily = FontFamily.Monospace,
+                fontFamily = FuenteGuia,
                 color = MaterialTheme.colorScheme.primary
             )
         }
@@ -283,7 +284,7 @@ private fun FilaCobro(c: CobroDto) {
     Tarjeta(null) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(c.numeroGuia.orEmpty(), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.SemiBold)
+                Text(c.numeroGuia.orEmpty(), fontFamily = FuenteGuia, fontWeight = FontWeight.SemiBold)
                 Text(formatoSoles(c.monto), style = MaterialTheme.typography.titleMedium)
                 Text(
                     listOfNotNull(c.nroOperacion?.let { "Op. $it" }, fechaIso(c.confirmadoEn ?: c.creadoEn)).joinToString(" · "),

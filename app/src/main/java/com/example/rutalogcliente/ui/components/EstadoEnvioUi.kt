@@ -110,7 +110,12 @@ private val pasosLineaTiempo = listOf(
  * Un envío devuelto llegó hasta el reparto, pero nunca se entregó.
  */
 @Composable
-fun LineaDeTiempo(estado: EstadoEnvio, horas: Map<EstadoEnvio, String> = emptyMap()) {
+fun LineaDeTiempo(
+    estado: EstadoEnvio,
+    horas: Map<EstadoEnvio, String> = emptyMap(),
+    /** ML-02: se muestra en el paso "Entregado" mientras no se entregue, en vez de "Pendiente". */
+    llegadaEstimada: String? = null
+) {
     val avance = if (estado == EstadoEnvio.DEVUELTO) EstadoEnvio.EN_REPARTO.paso else estado.paso
     val fueraDelFlujo = estado == EstadoEnvio.FALLIDO || estado == EstadoEnvio.REPROGRAMADO || estado == EstadoEnvio.DEVUELTO
     Column {
@@ -150,7 +155,8 @@ fun LineaDeTiempo(estado: EstadoEnvio, horas: Map<EstadoEnvio, String> = emptyMa
                 actual = estado == paso,
                 lineaCompleta = avance > paso.paso,
                 esUltimo = indice == pasosLineaTiempo.lastIndex,
-                hora = horas[paso]
+                hora = horas[paso],
+                estimado = llegadaEstimada.takeIf { paso == EstadoEnvio.ENTREGADO }
             )
         }
     }
@@ -163,7 +169,8 @@ private fun PasoLineaTiempo(
     actual: Boolean,
     lineaCompleta: Boolean,
     esUltimo: Boolean,
-    hora: String?
+    hora: String?,
+    estimado: String? = null
 ) {
     val pulso = rememberInfiniteTransition(label = "PulsoPaso")
     val escala by pulso.animateFloat(
@@ -210,12 +217,13 @@ private fun PasoLineaTiempo(
                 }
             }
             if (!esUltimo) {
-                Box(
+                // Tramo de la ruta: lleno si ya se recorrió, punteado si todavía falta.
+                TramoRuta(
+                    recorrido = lineaCompleta,
+                    color = if (lineaCompleta) paso.color else MaterialTheme.colorScheme.outlineVariant,
                     modifier = Modifier
                         .width(3.dp)
                         .weight(1f)
-                        .clip(CircleShape)
-                        .background(if (lineaCompleta) paso.color else MaterialTheme.colorScheme.outlineVariant)
                 )
             }
         }
@@ -235,6 +243,7 @@ private fun PasoLineaTiempo(
             )
             Text(
                 text = when {
+                    !completado && estimado != null -> estimado
                     !completado -> "Pendiente"
                     hora != null -> "$hora · ${paso.descripcion}"
                     else -> paso.descripcion

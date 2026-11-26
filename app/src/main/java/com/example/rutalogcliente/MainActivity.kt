@@ -1,5 +1,8 @@
 package com.example.rutalogcliente
 
+import com.example.rutalogcliente.ui.components.PreferenciaMenu
+import androidx.compose.runtime.LaunchedEffect
+import com.example.rutalogcliente.ui.theme.PreferenciaTema
 import android.Manifest
 import android.content.Intent
 import androidx.compose.runtime.mutableStateOf
@@ -52,7 +55,18 @@ class MainActivity : ComponentActivity() {
         contenedor.registrarPush()
         if (savedInstanceState == null) guiaAbrir.value = intent?.getStringExtra(Notificaciones.EXTRA_GUIA)
 
+        PreferenciaTema.cargar(this)
+        PreferenciaMenu.cargar(this)
         setContent {
+            val oscuro = PreferenciaTema.esOscuro()
+            LaunchedEffect(oscuro) {
+                // La barra superior siempre es azul; la de navegación del sistema sigue el tema elegido.
+                enableEdgeToEdge(
+                    statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+                    navigationBarStyle = if (oscuro) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                    else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                )
+            }
             RutaLogTheme {
                 val authViewModel: AuthViewModel = viewModel(
                     factory = AuthViewModel.factory(contenedor.authRepository)

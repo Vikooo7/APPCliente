@@ -1,5 +1,8 @@
 package com.example.rutalogcliente.ui.screens
 
+import com.example.rutalogcliente.ui.components.EtiquetaEnvio
+import com.example.rutalogcliente.ui.components.BotonCopiarGuia
+import com.example.rutalogcliente.ui.theme.FuenteGuia
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -143,13 +146,16 @@ fun DetailScreen(
                                 color = Color.White.copy(alpha = 0.7f),
                                 style = MaterialTheme.typography.labelMedium
                             )
-                            Text(
-                                text = envio.numeroGuia,
-                                color = Color.White,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontFamily = FontFamily.Monospace,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    text = envio.numeroGuia,
+                                    color = Color.White,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontFamily = FuenteGuia,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                BotonCopiarGuia(guia = envio.numeroGuia)
+                            }
                             envio.guiaAnterior?.let { anterior ->
                                 Text(
                                     text = "Antes $anterior: ese número ya existía y el servidor asignó este.",
@@ -177,23 +183,7 @@ fun DetailScreen(
                 }
             }
 
-            item {
-                Tarjeta {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Default.Timeline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = "Línea de tiempo",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(16.dp))
-                    LineaDeTiempo(estado = estado, horas = horas)
-                }
-            }
-
-            // RF-R02: el envío nuevo se paga con QR antes del recojo.
+            // RF-R02: el envío nuevo se paga con QR antes del recojo. Va arriba: es lo que el remitente debe hacer ahora.
             if (envio.porPagar || (envio.idRemoto == null && estado == EstadoEnvio.PENDIENTE)) {
                 item {
                     Tarjeta {
@@ -219,31 +209,37 @@ fun DetailScreen(
                 }
             }
 
+            item {
+                Tarjeta {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Default.Timeline, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Línea de tiempo",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(16.dp))
+                    LineaDeTiempo(estado = estado, horas = horas, llegadaEstimada = datosSeguimiento?.estimacion?.texto()?.let { texto ->
+                            // Si ya pasó la hora estimada, se muestra solo "Con demora" (el detalle está en Seguimiento en vivo).
+                            if (texto.startsWith("Con demora")) "Con demora" else "Estimado: $texto"
+                        }
+                    )
+                }
+            }
+
             // HU-C02: mientras espera el recojo, el remitente muestra o imprime este QR; el courier lo escanea.
             if (estado == EstadoEnvio.PENDIENTE) {
                 item {
-                    Tarjeta {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.QrCode2, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Guía para el recojo",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            QrGuia(numeroGuia = envio.numeroGuia)
-                            Spacer(modifier = Modifier.height(10.dp))
-                            Text(
-                                text = "Pega la guía en el paquete o muestra este QR al courier: lo escanea al recogerlo.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
+                    EtiquetaEnvio(
+                        numeroGuia = envio.numeroGuia,
+                        ruta = envio.ruta,
+                        detalle = listOfNotNull(
+                            formatoPeso(envio.pesoKg),
+                            envio.destinatario?.nombre?.let { "Para: $it" }
+                        ).joinToString(" · ")
+                    )
                 }
             }
 

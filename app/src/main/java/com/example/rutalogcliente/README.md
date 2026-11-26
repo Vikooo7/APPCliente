@@ -213,7 +213,7 @@ Todos los endpoints de envíos exigen el token (`Authorization: Bearer …`). El
 
 - **Sin duplicados:** si una operación se reenvía, la API reconoce su UUID y devuelve la respuesta guardada sin aplicarla otra vez.
 - **Conflicto:** ocurre cuando el cliente edita o elimina sin conexión un envío que el operador ya cambió en el servidor. La operación queda **Rechazado** y el usuario elige **Reintentar** o **Descartar mi cambio** (acepta los datos del servidor).
-- **Error del servidor:** el interruptor **Simular error del servidor** de la pestaña Sincronizar hace que la API responda 503, para demostrar que los datos quedan pendientes y no se pierden.
+- **Error del servidor:** el interruptor **Simular error del servidor** (sección plegada **Herramientas de prueba**, al final de la pestaña Sincronizar) hace que la API responda 503, para demostrar que los datos quedan pendientes y no se pierden.
 
 ---
 
@@ -343,7 +343,7 @@ Las pantallas con barra inferior y el Login muestran la franja **"Sin conexión"
 7. Cerrar la app por completo y abrirla sin conexión: entra sin pedir login y el envío sigue pendiente.
 8. Quitar el modo avión: se sincroniza sola, o con **Sincronizar ahora**. El envío pasa a **Sincronizado** y se actualiza la fecha de última sincronización (RF13).
 9. Tocar **Sincronizar ahora** varias veces: el total de envíos no cambia (RF15).
-10. **Error del servidor:** activar **Simular error del servidor**, registrar un envío y sincronizar. La app avisa del error y el envío sigue pendiente. Al apagar el interruptor y sincronizar, pasa a **Sincronizado**.
+10. **Error del servidor:** en Sincronizar, abrir **Herramientas de prueba** y activar **Simular error del servidor**, registrar un envío y sincronizar. La app avisa del error y el envío sigue pendiente. Al apagar el interruptor y sincronizar, pasa a **Sincronizado**.
 11. **Conflicto:** en modo avión, editar el peso de un envío pendiente. Cambiar su estado en el servidor (con la cuenta de operador). Reconectar y sincronizar: la operación queda **Rechazado** con el motivo, el cambio local se conserva y se puede **Reintentar** o **Descartar mi cambio**.
 
 ---

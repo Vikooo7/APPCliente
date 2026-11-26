@@ -1,5 +1,11 @@
 package com.example.rutalogcliente.ui.screens
 
+import com.example.rutalogcliente.ui.components.conteoAnimado
+import androidx.compose.foundation.layout.width
+import com.example.rutalogcliente.ui.components.formatoSoles
+import androidx.compose.material.icons.filled.Payments
+import androidx.compose.material3.Surface
+import com.example.rutalogcliente.ui.theme.FuenteGuia
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +81,7 @@ fun HomeScreen(
     val enCurso = envios.count { it.estadoEnvio != EstadoEnvio.ENTREGADO }
     val entregados = envios.count { it.estadoEnvio == EstadoEnvio.ENTREGADO }
     val porPagar = envios.count { it.porPagar }
+    val totalPorPagar = envios.filter { it.porPagar }.sumOf { it.costoEnvio }
 
     AppScaffold(
         titulo = "Inicio",
@@ -110,24 +117,11 @@ fun HomeScreen(
                 }
             }
 
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    AccionRapida(
-                        titulo = "Registrar envío",
-                        subtitulo = "Genera tu guía al instante",
-                        icono = Icons.Default.AddBox,
-                        color = MaterialTheme.colorScheme.primary,
-                        onClick = onRegistrar,
-                        modifier = Modifier.weight(1f)
-                    )
-                    AccionRapida(
-                        titulo = "Mis envíos",
-                        subtitulo = "Consulta, edita o elimina",
-                        icono = Icons.Default.Inventory,
-                        color = MaterialTheme.colorScheme.secondary,
-                        onClick = onVerEnvios,
-                        modifier = Modifier.weight(1f)
-                    )
+            // Lo pendiente primero: si hay envíos por pagar, un acceso directo para pagarlos.
+            // (Registrar y Mis envíos ya están en la barra inferior.)
+            if (porPagar > 0) {
+                item {
+                    AvisoPorPagar(cantidad = porPagar, total = totalPorPagar, onPagar = onMiDinero)
                 }
             }
 
@@ -194,7 +188,7 @@ fun HomeScreen(
                                             guia = envio.numeroGuia
                                             onBuscarGuia(envio.numeroGuia)
                                         },
-                                        label = { Text(envio.numeroGuia, fontFamily = FontFamily.Monospace) }
+                                        label = { Text(envio.numeroGuia, fontFamily = FuenteGuia) }
                                     )
                                 }
                             }
@@ -234,7 +228,7 @@ fun HomeScreen(
 private fun Estadistica(valor: Int, etiqueta: String, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         Text(
-            text = valor.toString(),
+            text = conteoAnimado(valor).toString(),
             color = Color.White,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold
@@ -283,6 +277,40 @@ private fun AccionRapida(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+        }
+    }
+}
+
+/** Aviso destacado con lo que el remitente tiene pendiente de pagar y un botón para hacerlo. */
+@Composable
+private fun AvisoPorPagar(cantidad: Int, total: Double, onPagar: () -> Unit) {
+    Surface(
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Default.Payments,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = if (cantidad == 1) "1 envío por pagar" else "$cantidad envíos por pagar",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+                Text(
+                    text = "Total ${formatoSoles(total)} · se asignan al courier al pagar",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+            }
+            Button(onClick = onPagar) { Text("Pagar") }
         }
     }
 }

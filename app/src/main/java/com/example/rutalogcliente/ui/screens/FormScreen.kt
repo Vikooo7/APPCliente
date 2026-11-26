@@ -1,5 +1,6 @@
 package com.example.rutalogcliente.ui.screens
 
+import com.example.rutalogcliente.ui.theme.FuenteGuia
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -372,7 +373,7 @@ fun FormScreen(
                     Text(
                         text = envio.numeroGuia,
                         style = MaterialTheme.typography.headlineSmall,
-                        fontFamily = FontFamily.Monospace,
+                        fontFamily = FuenteGuia,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary
                     )
