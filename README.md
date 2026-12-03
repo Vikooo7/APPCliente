@@ -10,7 +10,42 @@ App Cliente (Compose · MVVM · Room) → API RutaLog (Vercel) → Neon (Postgre
 
 La documentación completa está en [app/src/main/java/com/example/rutalogcliente/README.md](app/src/main/java/com/example/rutalogcliente/README.md).
 
-## Cómo probarla
+## Arquitectura
+
+Patrón **MVVM** con una sola fuente de verdad local: la pantalla observa al ViewModel, el ViewModel pide los datos al repositorio y el repositorio decide si lee de **Room** (sin conexión) o de la **API** (Retrofit). Lo que se registra sin señal queda en una cola con `uuidOperacion` y **WorkManager** lo envía al volver la conexión; el servidor no lo registra dos veces.
+
+```mermaid
+flowchart LR
+  UI["ui/screens<br>(Jetpack Compose)"] --> VM["viewmodel<br>(StateFlow)"]
+  VM --> REPO["data/repository"]
+  REPO --> ROOM[("data/local<br>Room + cola de operaciones")]
+  REPO --> API["data/remote<br>Retrofit"]
+  W["worker<br>WorkManager"] --> REPO
+  API -->|HTTPS + JWT| VERCEL["API RutaLog<br>(Vercel)"]
+  VERCEL --> NEON[("Neon<br>PostgreSQL")]
+  VERCEL --> BANCO["Banco Andino<br>/banco"]
+  VERCEL -->|push| FCM["Firebase<br>Cloud Messaging"]
+```
+
+| Capa | Carpeta | Ejemplo |
+|---|---|---|
+| Pantallas | `ui/screens` | `FormScreen.kt` (registrar envío), `PagosScreens.kt` (pago QR), `DetailScreen.kt` (seguimiento) |
+| ViewModel | `viewmodel` | Estado de cada pantalla con `StateFlow` |
+| Repositorio | `data/repository` | `EnvioRepository.kt` (guarda en Room y en la cola), `SyncRepository.kt` (`sincronizar()`) |
+| Local | `data/local` | Room: envíos, operaciones pendientes y metadatos de sincronización |
+| Remoto | `data/remote` | Retrofit contra la API publicada |
+| Reglas | `model` | `NumeroGuia.kt` (guía con dígito verificador, generada sin internet), `Destinatario.kt` (`ReglasEnvio`), `RutaTarifa.kt` |
+| Segundo plano | `worker` | `SyncWorker`: envía la cola al volver la señal |
+
+## Capturas
+
+| Registrar envío | Pagar con QR | Prueba de entrega | Llegada estimada (ML-02) |
+|---|---|---|---|
+| <img src="docs/capturas/08-registro-formulario.jpg" width="200"> | <img src="docs/capturas/11-pago-qr-envio.jpg" width="200"> | <img src="docs/capturas/32-cliente-prueba-entrega.jpg" width="200"> | <img src="docs/capturas/60-cliente-llegada-estimada.jpg" width="200"> |
+
+> Capturas de las pruebas en celular (18/11/2026), antes del rediseño visual final; el flujo es el mismo.
+
+## Cómo ejecutarla
 
 **Instalar (lo más rápido):** descargar `RutaLog-Cliente.apk` desde **Releases** (columna derecha de esta página) en
 un celular con Android 10 o superior, permitir "instalar apps de origen desconocido" y abrirla. Con este APK funciona
